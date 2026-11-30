@@ -19,7 +19,7 @@ const MIN_FREQUENCY = 88.1
 const MAX_FREQUENCY = 108
 const TARGET_FREQUENCY = 104.7
 const isCorrectCipherAnswer = (value: string) =>
-  ["don't reply", "dont reply", "do not reply"].includes(value.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " "))
+  ["send reply", "send a reply", "don't send reply", "don't send a reply", "dont send reply", "dont send a reply", "do not send reply", "do not send a reply", "don't reply", "dont reply", "do not reply"].includes(value.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " "))
 
 export function DeadAirArchive() {
   const [path, setPath] = useState("")
@@ -36,6 +36,7 @@ export function DeadAirArchive() {
   const [soundOn, setSoundOn] = useState(false)
   const isDragging = useRef(false)
   const audioContext = useRef<AudioContext | null>(null)
+  const soundTimer = useRef<number | null>(null)
   const transmissionFound = Math.abs(frequency - TARGET_FREQUENCY) < 0.05
   const dialAngle = ((frequency - MIN_FREQUENCY) / (MAX_FREQUENCY - MIN_FREQUENCY)) * 250 - 125
 
@@ -55,6 +56,7 @@ export function DeadAirArchive() {
   }, [])
 
   useEffect(() => () => {
+    if (soundTimer.current !== null) window.clearInterval(soundTimer.current)
     if (audioContext.current && audioContext.current.state !== "closed") void audioContext.current.close()
     if ("speechSynthesis" in window) window.speechSynthesis.cancel()
   }, [])
@@ -157,6 +159,8 @@ export function DeadAirArchive() {
 
   async function toggleSound() {
     if (soundOn) {
+      if (soundTimer.current !== null) window.clearInterval(soundTimer.current)
+      soundTimer.current = null
       const context = audioContext.current
       audioContext.current = null
       setSoundOn(false)
@@ -167,24 +171,36 @@ export function DeadAirArchive() {
     let context: AudioContext | null = null
     try {
       context = new window.AudioContext()
-      const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
-      const channel = buffer.getChannelData(0)
-      for (let index = 0; index < channel.length; index += 1) channel[index] = (Math.random() * 2 - 1) * 0.35
-      const source = context.createBufferSource()
-      const filter = context.createBiquadFilter()
-      const gain = context.createGain()
-      source.buffer = buffer
-      source.loop = true
-      filter.type = "lowpass"
-      filter.frequency.value = 780
-      gain.gain.setValueAtTime(0.001, context.currentTime)
-      gain.gain.setTargetAtTime(0.035, context.currentTime, 0.12)
-      source.connect(filter)
-      filter.connect(gain)
-      gain.connect(context.destination)
+      const masterGain = context.createGain()
+      masterGain.gain.value = 0.38
+      masterGain.connect(context.destination)
+
+      const notes = [293.66, 220, 261.63, 174.61]
+      let noteIndex = 0
+      const playPianoNote = () => {
+        if (!context || context.state !== "running") return
+        const duration = 3.2
+        const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate)
+        const samples = buffer.getChannelData(0)
+        const frequency = notes[noteIndex % notes.length]
+        noteIndex += 1
+
+        for (let index = 0; index < samples.length; index += 1) {
+          const time = index / context.sampleRate
+          const decay = Math.exp(-time * 1.45)
+          samples[index] = (Math.sin(2 * Math.PI * frequency * time) + 0.22 * Math.sin(2 * Math.PI * frequency * 2.76 * time) + 0.1 * Math.sin(2 * Math.PI * frequency * 4.08 * time)) * decay * 0.42
+        }
+
+        const source = context.createBufferSource()
+        source.buffer = buffer
+        source.connect(masterGain)
+        source.start()
+      }
+
       await context.resume()
-      source.start()
       audioContext.current = context
+      playPianoNote()
+      soundTimer.current = window.setInterval(playPianoNote, 3100)
       setSoundOn(true)
     } catch {
       if (context && context.state !== "closed") await context.close()
@@ -277,7 +293,7 @@ export function DeadAirArchive() {
         </div>
       </section>
 
-      <footer className="archive-footer"><div className="footer-left"><span className="footer-mark"><AudioLines size={15} /></span><span>DEAD AIR ARCHIVE</span><span className="footer-divider">—</span><span>YOU WEREN&apos;T SUPPOSED TO FIND THIS.</span></div><div className="footer-right"><button className="sound-toggle" onClick={toggleSound} aria-label={soundOn ? "Mute radio static" : "Unmute radio static"} aria-pressed={soundOn}>{soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />} SOUND {soundOn ? "ON" : "MUTED"}</button><button className="shortcut" onClick={() => setShowHelp(true)} aria-label="Show keyboard shortcuts">? SHORTCUTS</button></div></footer>
+      <footer className="archive-footer"><div className="footer-left"><span className="footer-mark"><AudioLines size={15} /></span><span>DEAD AIR ARCHIVE</span><span className="footer-divider">—</span><span>YOU WEREN&apos;T SUPPOSED TO FIND THIS.</span></div><div className="footer-right"><button className="sound-toggle" onClick={toggleSound} aria-label={soundOn ? "Mute haunted piano ambience" : "Play haunted piano ambience"} aria-pressed={soundOn}>{soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />} HAUNTED SOUND {soundOn ? "ON" : "OFF"}</button><button className="shortcut" onClick={() => setShowHelp(true)} aria-label="Show keyboard shortcuts">? SHORTCUTS</button></div></footer>
 
       {activeFragment && <div className="fragment-backdrop" role="presentation" onClick={() => setActiveFragment(null)}><section className="fragment-modal" role="dialog" aria-modal="true" aria-labelledby="fragment-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setActiveFragment(null)} aria-label="Close fragment"><X size={17} /></button><p className="modal-label">{activeFragment.label} <span>· RECOVERED</span></p><h2 id="fragment-title">{activeFragment.title}</h2><p className="modal-body">{activeFragment.text}</p><div className="modal-footer">ARCHIVE FRAGMENT {String(fragments.findIndex((item) => item.id === activeFragment.id) + 1).padStart(2, "0")}<span>ESC TO CLOSE</span></div></section></div>}
       {showSecretFile && <div className="fragment-backdrop" role="presentation" onClick={() => setShowSecretFile(false)}><section className="fragment-modal secret-modal" role="dialog" aria-modal="true" aria-labelledby="secret-title" onClick={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setShowSecretFile(false)} aria-label="Close secret file"><X size={17} /></button><div className="achievement-emblem"><Medal size={28} /><span>09</span></div><p className="modal-label">SEALED ARCHIVE FILE <span>· DECLASSIFIED</span></p><h2 id="secret-title">You were the signal.</h2><p className="modal-body">The archive did not find you by accident. It kept one file for the person who would stay long enough to listen.</p><div className="modal-footer">ACHIEVEMENT UNLOCKED<span>SIGNAL KEEPER · 01/01</span></div></section></div>}

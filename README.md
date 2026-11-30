@@ -16,10 +16,10 @@ An experimental 404 experience from a fictional abandoned transmission station. 
 - Three clickable signal artifacts reveal story fragments.
 - A draggable and keyboard-accessible vintage dial tunes 88.1–108.0 MHz; 104.7 MHz unlocks the animated final transmission.
 - A field terminal accepts `help`, `scan`, `listen`, `tune`, and `decode` commands.
-- Solve the operator cipher with “don't reply” (also accepts “do not reply”) to unlock the archive message.
+- Solve the operator cipher by entering “send reply” (also accepts “send a reply” and the full warning) to unlock the archive message.
 - A hidden REC indicator opens a sealed archive file and awards the Signal Keeper achievement.
 - Missing paths get relevant links to real `/archive`, `/signal`, and `/` routes; `/archive` displays all three recovered fragments, and `/signal` reveals the complete 104.7 MHz message with a direct jump to its related fragment.
-- Keyboard controls include `←`/`→`, `Home`/`End`, `R`, `?`, and `Escape`. Sound is genuinely muted until the visitor enables low-level radio static.
+- Keyboard controls include `←`/`→`, `Home`/`End`, `R`, `?`, and `Escape`. The sound control plays a repeating, synthesized haunted-piano phrase; browsers require a visitor interaction before audio can play.
 - Responsive CSS-generated station illustration, CRT scanlines, subtle static interference, and reduced-motion support; no external image assets or added animation dependencies.
 
 ## Stack
@@ -37,7 +37,8 @@ Visit `/` for the archive's Home destination. Visit a nonexistent path such as `
 
 ## AI tools and asset attribution
 
-- AI assistance: v0 (Vercel) for creative direction, implementation, and quality improvements.
+- AI assistance: v0 (Vercel) for creative direction, implementation, and quality improvements, including this README.
+- Runtime AI: none. The haunted-piano audio is synthesized locally with the Web Audio API; no AI or external audio service is called by the app.
 - Visual artwork: CSS-generated illustration and effects authored for this project; no third-party image assets or stock media.
 - Icons: Lucide React, open-source icon library (ISC license).
 - Fonts: system sans-serif and Georgia serif stacks; no remote font assets.
