@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'haX.baby — Dead Air Archive',
-  description: 'The address you followed doesn’t exist. But something out here is still transmitting. Enter the Dead Air Archive.',
+  description: 'An interactive haunted-radio 404 archive: tune the dial, recover lost fragments, and find the transmission waiting at 104.7 MHz.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -26,11 +26,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'black' },
-  ],
+  colorScheme: 'dark',
+  themeColor: '#101721',
 }
 
 export default function RootLayout({
