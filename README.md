@@ -14,11 +14,13 @@ An experimental 404 experience from a fictional abandoned transmission station. 
 
 - Real Next.js `not-found.tsx` route for missing URLs, with visible 404 status, requested path, Home and safe Back actions.
 - Three clickable signal artifacts reveal story fragments.
-- A field terminal accepts `help`, `scan`, `listen`, and `decode` commands.
+- A draggable and keyboard-accessible vintage dial tunes 88.1–108.0 MHz; 104.7 MHz unlocks the animated final transmission.
+- A field terminal accepts `help`, `scan`, `listen`, `tune`, and `decode` commands.
 - Solve the operator cipher with “don't reply” (also accepts “do not reply”) to unlock the archive message.
-- Tune the receiver, inspect keyboard shortcuts (`?`, `R`, `Escape`), and use keyboard-accessible controls.
-- The Home route is a working escape destination; sound is not used and is marked off.
-- Responsive CSS-generated station illustration and reduced-motion support; no external image assets or added animation dependencies.
+- A hidden REC indicator opens a sealed archive file and awards the Signal Keeper achievement.
+- Missing paths get relevant links to real `/archive`, `/signal`, and `/` routes; `/archive` displays all three recovered fragments, and `/signal` reveals the complete 104.7 MHz message with a direct jump to its related fragment.
+- Keyboard controls include `←`/`→`, `Home`/`End`, `R`, `?`, and `Escape`. Sound is genuinely muted until the visitor enables low-level radio static.
+- Responsive CSS-generated station illustration, CRT scanlines, subtle static interference, and reduced-motion support; no external image assets or added animation dependencies.
 
 ## Stack
 
