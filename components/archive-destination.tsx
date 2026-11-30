@@ -2,14 +2,38 @@ import { ArrowLeft, ArrowUpRight, Radio } from "lucide-react"
 
 type DestinationKind = "archive" | "signal"
 
+const fragments = [
+  {
+    id: "field-log-08",
+    label: "FIELD LOG 08",
+    title: "Someone answered.",
+    timestamp: "02:17 AM · OPERATOR NOTES",
+    text: "At 02:17 the receiver came alive. No voice. Just a sequence of coordinates pointing to a room that was removed from the station plans.",
+  },
+  {
+    id: "tape-spool-c",
+    label: "TAPE SPOOL C",
+    title: "Don’t send a reply.",
+    timestamp: "SPOOL C · LAST 11 SECONDS",
+    text: "The last operator left one instruction on the tape: if the signal says your name, whatever you do, don’t send a reply.",
+  },
+  {
+    id: "undeveloped-frame",
+    label: "UNDEVELOPED FRAME",
+    title: "The light was on.",
+    timestamp: "FRAME 09 · DATE UNKNOWN",
+    text: "There is a lit window in the west tower. The building has been empty since 1987. The photograph was taken tomorrow.",
+  },
+]
+
 const content = {
   archive: {
     code: "INDEX_09",
     eyebrow: "STATION DIRECTORY · RECOVERED",
     title: "The things\nthat stayed.",
-    description: "Three fragments survived the shutdown. The rest of the archive is still listening between frequencies.",
+    description: "Three fragments survived the shutdown. These are the pieces the static couldn’t erase.",
     entries: [
-      { href: "/signal", label: "THE SIGNAL ROOM", note: "A voice at 104.7 MHz" },
+      { href: "/signal", label: "THE SIGNAL ROOM", note: "Hear the final 104.7 MHz transmission" },
       { href: "/", label: "THE WAY OUT", note: "Return to the surface" },
     ],
   },
@@ -17,9 +41,9 @@ const content = {
     code: "RX_1047",
     eyebrow: "RECEIVER LOG · LIVE",
     title: "A voice in\nthe static.",
-    description: "The carrier holds at 104.7 MHz. The recording is incomplete, but the last line was clear enough to keep.",
+    description: "The carrier holds at 104.7 MHz. Three repetitions were recovered before the station went quiet.",
     entries: [
-      { href: "/archive", label: "OPEN THE INDEX", note: "Browse recovered fragments" },
+      { href: "/archive#tape-spool-c", label: "OPEN TAPE SPOOL C", note: "Read the operator’s warning" },
       { href: "/", label: "THE WAY OUT", note: "Return to the surface" },
     ],
   },
@@ -43,14 +67,45 @@ export function ArchiveDestination({ kind }: { kind: DestinationKind }) {
         <div className="top-status"><span className="status-light" /> {page.code} <span className="status-divider">/</span> LOGGED</div>
         <a href="/" className="home-link"><span>EXIT ARCHIVE</span><ArrowUpRight size={15} /></a>
       </header>
-      <section className="destination-content">
+      <section className={`destination-content destination-${kind}`}>
         <p className="eyebrow"><span className="eyebrow-line" /> {page.eyebrow}</p>
         <h1>{page.title.split("\n").map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h1>
         <p className="destination-description">{page.description}</p>
-        <div className="destination-transcript" aria-label="Recovered transmission text">
-          <span>RECOVERED LINE / 03</span>
-          <p>“If you can hear this, it means the archive has not forgotten how to listen.”</p>
-        </div>
+
+        {kind === "archive" ? (
+          <section className="fragment-library" aria-labelledby="fragment-library-title">
+            <div className="fragment-library-heading">
+              <span>RECOVERED OBJECTS · 03 FILES</span>
+              <h2 id="fragment-library-title">The fragments.</h2>
+            </div>
+            <nav className="fragment-index" aria-label="Jump to a recovered fragment">
+              {fragments.map((fragment, index) => (
+                <a href={`#${fragment.id}`} key={fragment.id}>
+                  <span>{String(index + 1).padStart(2, "0")} / 03</span>
+                  <strong>{fragment.label}</strong>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+            <div className="fragment-records">
+              {fragments.map((fragment, index) => (
+                <article className="fragment-record" id={fragment.id} key={fragment.id}>
+                  <div className="fragment-record-meta"><span>{fragment.label}</span><span>{fragment.timestamp}</span></div>
+                  <h3>{fragment.title}</h3>
+                  <p>{fragment.text}</p>
+                  <span className="fragment-record-number">RECOVERED FRAGMENT {String(index + 1).padStart(2, "0")}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <div className="signal-transmission" aria-label="Recovered final radio transmission">
+            <div className="signal-transmission-meta"><span>FINAL TRANSMISSION</span><span>104.7 MHz · 3× REPEAT</span></div>
+            <blockquote>“This is not the station. You weren’t lost. The signal was learning your name.”</blockquote>
+            <a href="/archive#tape-spool-c" className="transmission-fragment-link">The warning is on Tape Spool C <ArrowUpRight size={13} /></a>
+          </div>
+        )}
+
         <nav className="destination-links" aria-label="Archive destinations">
           {page.entries.map((entry) => <a href={entry.href} key={entry.href}><span><strong>{entry.label}</strong><small>{entry.note}</small></span><ArrowUpRight size={17} /></a>)}
         </nav>

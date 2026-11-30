@@ -18,7 +18,7 @@ An experimental 404 experience from a fictional abandoned transmission station. 
 - A field terminal accepts `help`, `scan`, `listen`, `tune`, and `decode` commands.
 - Solve the operator cipher with “don't reply” (also accepts “do not reply”) to unlock the archive message.
 - A hidden REC indicator opens a sealed archive file and awards the Signal Keeper achievement.
-- Missing paths get relevant links to real `/archive`, `/signal`, and `/` routes; the archive and signal destinations are live pages, not dead-end suggestions.
+- Missing paths get relevant links to real `/archive`, `/signal`, and `/` routes; `/archive` displays all three recovered fragments, and `/signal` reveals the complete 104.7 MHz message with a direct jump to its related fragment.
 - Keyboard controls include `←`/`→`, `Home`/`End`, `R`, `?`, and `Escape`. Sound is genuinely muted until the visitor enables low-level radio static.
 - Responsive CSS-generated station illustration, CRT scanlines, subtle static interference, and reduced-motion support; no external image assets or added animation dependencies.
 

@@ -254,3 +254,33 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .terminal-status { gap: 7px; }
   .recording-indicator { gap: 4px; padding: 4px; font-size: 6px; }
 }
+
+.destination-archive { width: min(760px, 100%); padding-top: 48px; padding-bottom: 56px; }
+.fragment-library { margin-top: 30px; }
+.fragment-library-heading > span { color: #899194; font: 8px/1 var(--font-mono), monospace; letter-spacing: 1px; }
+.fragment-library-heading h2 { margin: 9px 0 14px; color: var(--ink); font: 400 28px/1.1 var(--font-editorial); }
+.fragment-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.fragment-index a { display: grid; min-height: 64px; grid-template-columns: 1fr auto; align-content: space-between; gap: 8px; padding: 10px 11px; color: #c6bdab; border: 1px solid var(--line); background: rgba(17,25,34,.6); transition: color .18s, border-color .18s, background .18s; }
+.fragment-index a:hover { color: var(--amber-bright); border-color: rgba(219,173,104,.42); background: rgba(219,173,104,.045); }
+.fragment-index a > span { grid-column: 1 / -1; color: #788184; font: 7px/1 var(--font-mono), monospace; letter-spacing: .8px; }
+.fragment-index a strong { align-self: end; font: 7px/1.35 var(--font-mono), monospace; letter-spacing: .4px; }
+.fragment-index a svg { align-self: end; }
+.fragment-records { display: grid; gap: 9px; }
+.fragment-record { scroll-margin-top: 22px; padding: 18px 19px 15px; border: 1px solid var(--line); background: rgba(17,25,34,.69); }
+.fragment-record-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px 16px; color: #969183; font: 7px/1.4 var(--font-mono), monospace; letter-spacing: .75px; }
+.fragment-record h3 { margin: 13px 0 7px; color: var(--ink); font: 400 23px/1.12 var(--font-editorial); }
+.fragment-record p { max-width: 610px; margin: 0; color: #adb2b0; font-size: 12px; line-height: 1.75; }
+.fragment-record-number { display: block; margin-top: 13px; color: #707b7f; font: 7px/1 var(--font-mono), monospace; letter-spacing: .8px; }
+.signal-transmission { margin-top: 28px; padding: 19px 20px 17px; border: 1px solid rgba(219,173,104,.36); background: linear-gradient(135deg, rgba(219,173,104,.075), rgba(17,25,34,.62) 65%); box-shadow: inset 2px 0 rgba(219,173,104,.4); }
+.signal-transmission-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px 14px; color: #9d957f; font: 7px/1.4 var(--font-mono), monospace; letter-spacing: .8px; }
+.signal-transmission blockquote { margin: 17px 0; color: #e5d7be; font: 400 21px/1.48 var(--font-editorial); }
+.transmission-fragment-link { display: inline-flex; align-items: center; gap: 6px; color: var(--amber); font: 8px/1.4 var(--font-mono), monospace; letter-spacing: .45px; }
+.transmission-fragment-link:hover { color: var(--amber-bright); }
+@media (max-width: 760px) {
+  .destination-archive { padding-top: 38px; padding-bottom: 45px; }
+  .fragment-index { grid-template-columns: 1fr; gap: 6px; }
+  .fragment-index a { min-height: 52px; }
+  .fragment-record { padding: 15px 14px 13px; }
+  .signal-transmission { padding: 16px 14px; }
+  .signal-transmission blockquote { font-size: 18px; }
+}
