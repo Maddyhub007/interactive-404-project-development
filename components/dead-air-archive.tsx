@@ -18,6 +18,8 @@ const destinations = [
 const MIN_FREQUENCY = 88.1
 const MAX_FREQUENCY = 108
 const TARGET_FREQUENCY = 104.7
+const isCorrectCipherAnswer = (value: string) =>
+  ["don't reply", "dont reply", "do not reply"].includes(value.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " "))
 
 export function DeadAirArchive() {
   const [path, setPath] = useState("")
@@ -34,6 +36,8 @@ export function DeadAirArchive() {
   const [soundOn, setSoundOn] = useState(false)
   const isDragging = useRef(false)
   const audioContext = useRef<AudioContext | null>(null)
+  const transmissionFound = Math.abs(frequency - TARGET_FREQUENCY) < 0.05
+  const dialAngle = ((frequency - MIN_FREQUENCY) / (MAX_FREQUENCY - MIN_FREQUENCY)) * 250 - 125
 
   useEffect(() => {
     setPath(window.location.pathname)
@@ -52,7 +56,21 @@ export function DeadAirArchive() {
 
   useEffect(() => () => {
     if (audioContext.current && audioContext.current.state !== "closed") void audioContext.current.close()
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel()
   }, [])
+
+  useEffect(() => {
+    if (!transmissionFound || !soundOn || !("speechSynthesis" in window)) return
+
+    window.speechSynthesis.cancel()
+    const message = new SpeechSynthesisUtterance("You weren't lost. The signal was learning your name.")
+    message.pitch = 0.5
+    message.rate = 0.76
+    message.volume = 0.95
+    window.speechSynthesis.speak(message)
+
+    return () => window.speechSynthesis.cancel()
+  }, [soundOn, transmissionFound])
 
   const readablePath = useMemo(() => {
     try {
@@ -74,9 +92,6 @@ export function DeadAirArchive() {
     }
     return selected
   }, [readablePath])
-
-  const transmissionFound = Math.abs(frequency - TARGET_FREQUENCY) < 0.05
-  const dialAngle = ((frequency - MIN_FREQUENCY) / (MAX_FREQUENCY - MIN_FREQUENCY)) * 250 - 125
 
   function tune(value: number) {
     return Math.min(MAX_FREQUENCY, Math.max(MIN_FREQUENCY, Math.round(value * 10) / 10))
@@ -117,7 +132,7 @@ export function DeadAirArchive() {
       listen: `TUNING RECEIVER TO ${frequency.toFixed(1)} MHz. A voice slips between the static: “you found the door.”`,
       tune: `DIAL LOCKED AT ${frequency.toFixed(1)} MHz. The receiver is listening.`,
       decode: unlocked ? "THE ARCHIVE IS OPEN. The message was always meant for you." : "CIPHER LOCKED. Find the three fragments and enter what the operator feared most.",
-      home: "The safest exit is the HOME button, upper right. It always works.",
+      home: unlocked ? "The archive is open. Exit routes are restored." : "No safe exit yet. Decode the operator’s cipher first.",
     }
     setReply(responses[value] ?? `UNKNOWN COMMAND: ${value || "∅"}. Try “help”.`)
     if (value === "listen") setFrequency((current) => tune(current + 0.1))
@@ -127,8 +142,10 @@ export function DeadAirArchive() {
 
   function solveCipher(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (["don't reply", "dont reply", "do not reply"].includes(answer.trim().toLowerCase())) {
+    if (isCorrectCipherAnswer(answer)) {
       setUnlocked(true)
+      setSecretUnlocked(true)
+      setShowSecretFile(true)
       setDiscovered((items) => items.includes("cipher") ? items : [...items, "cipher"])
     }
   }
@@ -147,8 +164,9 @@ export function DeadAirArchive() {
       return
     }
 
+    let context: AudioContext | null = null
     try {
-      const context = new window.AudioContext()
+      context = new window.AudioContext()
       const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
       const channel = buffer.getChannelData(0)
       for (let index = 0; index < channel.length; index += 1) channel[index] = (Math.random() * 2 - 1) * 0.35
@@ -159,14 +177,17 @@ export function DeadAirArchive() {
       source.loop = true
       filter.type = "lowpass"
       filter.frequency.value = 780
-      gain.gain.value = 0.006
+      gain.gain.setValueAtTime(0.001, context.currentTime)
+      gain.gain.setTargetAtTime(0.035, context.currentTime, 0.12)
       source.connect(filter)
       filter.connect(gain)
       gain.connect(context.destination)
+      await context.resume()
       source.start()
       audioContext.current = context
       setSoundOn(true)
     } catch {
+      if (context && context.state !== "closed") await context.close()
       setSoundOn(false)
     }
   }
@@ -176,9 +197,9 @@ export function DeadAirArchive() {
       <div className="grain" aria-hidden="true" />
       <div className="crt-scanlines" aria-hidden="true" />
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="haX.baby home"><span className="brand-mark"><Radio size={16} /></span>haX<span className="brand-dot">.</span>baby<span className="brand-sub"> / DEAD AIR ARCHIVE</span></a>
-        <div className="top-status"><span className="status-light" /> TRANSMISSION FOUND <span className="status-divider">/</span> 1987.10.31</div>
-        <a href="/" className="home-link"><span>EXIT ARCHIVE</span><ArrowUpRight size={15} /></a>
+        {unlocked ? <a className="wordmark" href="/" aria-label="haX.baby home"><span className="brand-mark"><Radio size={16} /></span>haX<span className="brand-dot">.</span>baby<span className="brand-sub"> / DEAD AIR ARCHIVE</span></a> : <span className="wordmark"><span className="brand-mark"><Radio size={16} /></span>haX<span className="brand-dot">.</span>baby<span className="brand-sub"> / DEAD AIR ARCHIVE</span></span>}
+        <div className="top-status"><span className="status-light" /> {transmissionFound ? "TRANSMISSION FOUND" : "NO CARRIER"} <span className="status-divider">/</span> 1987.10.31</div>
+        {unlocked && <a href="/" className="home-link"><span>EXIT ARCHIVE</span><ArrowUpRight size={15} /></a>}
       </header>
 
       <section className="hero" aria-labelledby="error-title">
@@ -186,15 +207,17 @@ export function DeadAirArchive() {
           <div className="eyebrow"><span className="eyebrow-line" /> INCOMING TRANSMISSION <span className="eyebrow-code">ERR_404</span></div>
           <h1 id="error-title"><span className="error-number">404</span><span className="hero-title">This page<br />is <em>gone.</em></span></h1>
           <p className="hero-description">The address you followed doesn&apos;t exist. But something out here is still transmitting.</p>
-          <div className="hero-actions">
-            <a className="button-primary" href="/"><ArrowLeft size={16} /> TAKE ME HOME</a>
-            <button className="button-quiet" onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.assign("/") }}><RotateCcw size={14} /> GO BACK</button>
-          </div>
+          {unlocked ? (
+            <div className="hero-actions">
+              <a className="button-primary" href="/"><ArrowLeft size={16} /> TAKE ME HOME</a>
+              <button className="button-quiet" onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.assign("/") }}><RotateCcw size={14} /> GO BACK</button>
+            </div>
+          ) : <p className="exit-lock-note">EXIT ROUTES SEALED · DECODE THE OPERATOR&apos;S CIPHER TO LEAVE</p>}
           <div className="url-readout"><span>YOU REQUESTED</span><code title={readablePath}>{readablePath || "/unknown-frequency"}</code></div>
-          <nav className="route-suggestions" aria-label="Suggested destinations">
+          {unlocked && <nav className="route-suggestions" aria-label="Suggested destinations">
             <span>TRY THESE FREQUENCIES</span>
             {routeSuggestions.map((destination) => <a href={destination.href} key={destination.href}>{destination.label}<ArrowUpRight size={11} /></a>)}
-          </nav>
+          </nav>}
         </div>
         <div className={`signal-scene ${transmissionFound ? "signal-found" : ""}`} aria-label="Interactive radio antenna transmitting in the dark">
           <div className="scene-label scene-label-top"><span>STATION 09</span><span>{transmissionFound ? "CARRIER LOCKED" : "NO CARRIER"}</span></div>
@@ -202,6 +225,7 @@ export function DeadAirArchive() {
           <div className="moon" aria-hidden="true" />
           <div className="signal-rings" aria-hidden="true"><i /><i /><i /><i /><i /></div>
           <div className="tower" aria-hidden="true"><div className="tower-light" /><div className="tower-top" /><div className="tower-body"><span /><span /><span /></div></div>
+          <div className={`ghost-speaker ${transmissionFound ? "ghost-speaking" : ""}`} aria-hidden="true"><span className="ghost-eyes"><i /><i /></span><span className="ghost-mouth" /></div>
           <button className={`relic relic-one ${discovered.includes("log") ? "found" : ""}`} onClick={() => discover("log")} aria-label="Inspect the blinking field log"><span className="relic-pulse" /><span className="relic-tooltip">FIELD LOG</span></button>
           <button className={`relic relic-two ${discovered.includes("tape") ? "found" : ""}`} onClick={() => discover("tape")} aria-label="Inspect the tape spool"><span className="relic-pulse" /><span className="relic-tooltip">TAPE SPOOL</span></button>
           <button className={`relic relic-three ${discovered.includes("photo") ? "found" : ""}`} onClick={() => discover("photo")} aria-label="Inspect the photograph"><span className="relic-pulse" /><span className="relic-tooltip">FRAME 09</span></button>
@@ -239,7 +263,7 @@ export function DeadAirArchive() {
 
       <section className="console-row" aria-label="Archive exploration tools">
         <div className="console-card terminal-card">
-          <div className="card-heading"><span><Command size={14} /> FIELD TERMINAL</span><div className="terminal-status"><button className="recording-indicator" onClick={unlockSecretFile} aria-label={secretUnlocked ? "Open recovered secret archive file" : "Open hidden archive file"} aria-pressed={secretUnlocked}><span className="recording-light" /> REC <span>00:13:07</span></button><span className="live-dot">● LIVE</span></div></div>
+          <div className="card-heading"><span><Command size={14} /> FIELD TERMINAL</span><div className="terminal-status"><button className="recording-indicator" onClick={unlockSecretFile} disabled={!unlocked} aria-label={secretUnlocked ? "Open recovered secret archive file" : unlocked ? "Open declassified archive file" : "Decode the operator’s cipher to unlock File 09"} aria-pressed={secretUnlocked}><span className="recording-light" /> REC <span>00:13:07</span></button><span className="live-dot">● LIVE</span></div></div>
           <div className="terminal-screen" aria-live="polite"><p className="terminal-line"><span className="prompt">ARCHIVE_09 &gt;</span> The page is missing. The signal isn&apos;t.</p>{reply && <p className="terminal-reply">{reply}</p>}<form onSubmit={runCommand} className="terminal-form"><label htmlFor="terminal-command" className="prompt">&gt;</label><input id="terminal-command" value={command} onChange={(event) => setCommand(event.target.value)} placeholder="type help and press enter" autoComplete="off" spellCheck={false} /><button type="submit" aria-label="Run command"><ChevronRight size={17} /></button></form></div>
           <div className="terminal-hint">TRY <button onClick={() => setCommand("scan")}>SCAN</button><span>·</span><button onClick={() => setCommand("listen")}>LISTEN</button><span>·</span><button onClick={() => setCommand("help")}>HELP</button></div>
           {secretUnlocked && <div className="achievement-badge" role="status"><Medal size={13} /> FILE 09 FOUND <span>· SIGNAL KEEPER</span></div>}
@@ -249,7 +273,7 @@ export function DeadAirArchive() {
           <p className="cipher-copy">A note was left beneath the console. Finish the sentence:</p>
           <blockquote>“If the signal says your name,<br /> whatever you do, <span>{unlocked ? "don’t send a reply." : "don’t ______ a ______."}</span>”</blockquote>
           <form onSubmit={solveCipher} className="cipher-form"><label htmlFor="cipher-answer" className="sr-only">Complete the operator&apos;s cipher</label><input id="cipher-answer" value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="your answer…" aria-describedby="cipher-feedback" /><button type="submit" aria-label="Submit cipher answer">{unlocked ? "✓" : "UNLOCK"}</button></form>
-          <p className="cipher-feedback" id="cipher-feedback" aria-live="polite">{unlocked ? "ARCHIVE ACCESS GRANTED. You were warned." : answer && !["don't reply", "dont reply", "do not reply"].includes(answer.trim().toLowerCase()) ? "Not quite. Read the recovered fragments." : ""}</p>
+          <p className="cipher-feedback" id="cipher-feedback" aria-live="polite">{unlocked ? "CIPHER DECODED. FILE 09 DECLASSIFIED — YOU WERE THE SIGNAL." : answer && !isCorrectCipherAnswer(answer) ? "Not quite. Read the recovered fragments." : ""}</p>
         </div>
       </section>
 

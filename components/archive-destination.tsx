@@ -71,6 +71,11 @@ export function ArchiveDestination({ kind }: { kind: DestinationKind }) {
         <p className="eyebrow"><span className="eyebrow-line" /> {page.eyebrow}</p>
         <h1>{page.title.split("\n").map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h1>
         <p className="destination-description">{page.description}</p>
+        <a className="tuner-entry" href="/tune-in">
+          <span className="tuner-entry-icon"><Radio size={16} aria-hidden="true" /></span>
+          <span className="tuner-entry-copy"><small>INTERACTIVE RECEIVER · STATION 09</small><strong>TUNE TO 104.7 MHz</strong><span>Open the dial and find the final transmission</span></span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
 
         {kind === "archive" ? (
           <section className="fragment-library" aria-labelledby="fragment-library-title">
